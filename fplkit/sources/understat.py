@@ -7,11 +7,10 @@ import requests
 from ..cache import cached_json
 from ..config import UNDERSTAT_SEASON
 
-URL = "https://understat.com/main/getPlayersStats/"
+URL = "https://understat.com/getLeagueData/EPL/{season}"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
     "X-Requested-With": "XMLHttpRequest",
-    "Content-Type": "application/x-www-form-urlencoded",
 }
 TTL = 24 * 3600
 
@@ -26,14 +25,9 @@ def player_stats(season: str | None = None, force_refresh: bool = False) -> pd.D
         season = UNDERSTAT_SEASON or str(fpl_api.season_start_year() - 1)
 
     def fetch():
-        response = requests.post(
-            URL, headers=HEADERS, data={"league": "EPL", "season": season}, timeout=30
-        )
+        response = requests.get(URL.format(season=season), headers=HEADERS, timeout=30)
         response.raise_for_status()
-        payload = response.json()
-        if not payload.get("success"):
-            raise RuntimeError(f"Understat returned success=false for season {season}")
-        return payload["players"]
+        return response.json()["players"]
 
     rows = cached_json("understat", f"players-{season}", fetch, TTL, force_refresh)
     df = pd.DataFrame(rows)
