@@ -27,7 +27,10 @@ def player_stats(season: str | None = None, force_refresh: bool = False) -> pd.D
     def fetch():
         response = requests.get(URL.format(season=season), headers=HEADERS, timeout=30)
         response.raise_for_status()
-        return response.json()["players"]
+        try:
+            return response.json()["players"]
+        except ValueError:
+            raise RuntimeError(f"Understat {response.status_code} {response.headers.get('content-type')}: {response.text[:300]!r}")
 
     rows = cached_json("understat", f"players-{season}", fetch, TTL, force_refresh)
     df = pd.DataFrame(rows)
