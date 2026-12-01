@@ -33,9 +33,8 @@ from .config import (
     YELLOW_CARD_POINTS,
 )
 from .matching import match_players, match_team
-from .sources import fpl_api, history, understat
+from .sources import fpl_api, history, xg
 from .sources import odds as odds_source
-from .config import UNDERSTAT_SEASON
 
 PROMOTED_ATTACK = 0.80
 PROMOTED_DEFENCE = 1.25
@@ -196,7 +195,7 @@ def team_strength(players: pd.DataFrame, us_stats: pd.DataFrame,
                   basis: SeasonBasis | None = None,
                   us_current: pd.DataFrame | None = None,
                   team_map_current: dict[str, str] | None = None) -> pd.DataFrame:
-    us_teams = understat.team_rates(us_stats)
+    us_teams = xg.team_rates(us_stats)
     us_teams["fpl_team"] = us_teams["us_team"].map(team_map)
     attack = us_teams.set_index("fpl_team")["team_npxg_per_match"].to_dict()
     us_weight = basis.understat_weight if basis else 1.0
@@ -204,7 +203,7 @@ def team_strength(players: pd.DataFrame, us_stats: pd.DataFrame,
     cur_matches = basis.understat_current_matches if basis else 0.0
     attack_now: dict[str, float] = {}
     if us_current is not None and len(us_current) and cur_matches > 0:
-        now_teams = understat.team_rates(us_current)
+        now_teams = xg.team_rates(us_current)
         now_teams["fpl_team"] = now_teams["us_team"].map(team_map_current or {})
         attack_now = now_teams.set_index("fpl_team")["team_npxg_per_match"].to_dict()
 
@@ -1220,7 +1219,7 @@ def project(horizon: int = 5, start_gw: int | None = None,
     notes: list[str] = []
 
     year = fpl_api.season_start_year(force_refresh)
-    us_stats = understat.player_stats(UNDERSTAT_SEASON or str(year - 1),
+    us_stats = xg.player_stats(str(year - 1),
                                       force_refresh=force_refresh)
     us_current = _understat_current(str(year), force_refresh, notes)
 
@@ -1280,7 +1279,7 @@ def project(horizon: int = 5, start_gw: int | None = None,
 
     strength = team_strength(players, us_stats, team_map, basis,
                              us_current, team_map_current)
-    us_teams = understat.team_rates(us_stats)
+    us_teams = xg.team_rates(us_stats)
     league_mean = us_teams["team_npxg_per_match"].mean()
     us_attack_rating = (us_teams.set_index("us_team")["team_npxg_per_match"]
                         / league_mean).to_dict() if league_mean else {}
@@ -1397,9 +1396,9 @@ def project(horizon: int = 5, start_gw: int | None = None,
 def _understat_current(season: str, force_refresh: bool,
                        notes: list[str]) -> pd.DataFrame:
     try:
-        stats = understat.player_stats(season, force_refresh=force_refresh)
+        stats = xg.player_stats(season, force_refresh=force_refresh)
     except Exception as error:
-        notes.append(f"Understat {season} unavailable ({error}); attacking rates "
+        notes.append(f"FPL xG for {season} unavailable ({error}); attacking rates "
                      "rest on last season alone")
         return pd.DataFrame(columns=["us_team_list", "us_minutes", "npxG", "xA"])
     return stats if len(stats) else pd.DataFrame(columns=["us_team_list", "us_minutes",
