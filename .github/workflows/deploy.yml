@@ -74,14 +74,6 @@ jobs:
           restore-keys: |
             fpl-sources-
 
-      - name: Probe
-        run: |
-          H='User-Agent: Mozilla/5.0'
-          for u in getLeagueData/EPL/2025 getLeagueData/EPL/2026 league/EPL/2025 league/EPL; do
-            echo "== $u"; curl -s -H "$H" -H 'X-Requested-With: XMLHttpRequest' -w '\n[%{http_code} %{content_type}]\n' https://understat.com/$u | head -c 600; echo
-          done
-          echo "== js refs"; curl -s -H "$H" https://understat.com/league/EPL | grep -o "src=\"[^\"]*\"\|[a-zA-Z/]*getLeagueData[^'\"]*\|/main/[a-zA-Z/]*\|/get[A-Za-z]*[^'\" ]*" | sort -u | head -30
-          python -c "import fplkit.sources.fpl_api as a; print('season_start_year', a.season_start_year())"
       - name: Build the site
         env:
           # Optional. Without it the model falls back to xG-derived team
