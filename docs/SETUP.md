@@ -1,6 +1,6 @@
 # FPL expected-points toolkit
 
-Projects FPL points from bookmaker odds (The Odds API), Understat xG/xA and the
+Projects FPL points from bookmaker odds (The Odds API), FPL xG/xA and the
 FPL API, then answers whether the expensive player is worth the extra money.
 
 ## Setup
@@ -11,7 +11,7 @@ python3 -m venv .venv
 cp .env.example .env      # paste your Odds API key (optional; free at the-odds-api.com)
 ```
 
-Sources are cached in `.cache/` (FPL 3h, odds 6h, Understat 24h); `--refresh` bypasses it.
+Sources are cached in `.cache/` (FPL 3h, odds 6h); `--refresh` bypasses it.
 
 ## Commands
 
@@ -42,7 +42,7 @@ hides the controls that need them. `/api/sync` is served by `src/worker.js`.
 - `fplkit/model.py`, `poisson.py`, `planning.py`: the projection
 - `fplkit/optimise.py`, `transfers.py`: MILP squad selection and transfer/chip planning
 - `fplkit/config.py`: scoring rules and model constants (the only file to edit on a rule change; the browser reads them from the snapshot)
-- `fplkit/sources/`, `matching.py`: FPL API, Understat, odds, history, fuzzy joins
+- `fplkit/sources/`, `matching.py`: FPL API (incl. xG), odds, history, fuzzy joins
 - `fplkit/web/`: the board. `*-view.mjs` and `state.mjs`/`sync.mjs` are UI; `points.mjs`, `poisson.mjs`, `solver.js`, `transfers.js` are hand-ported JS twins of the Python
 - `scripts/`: calibration, case generators and port checks
 

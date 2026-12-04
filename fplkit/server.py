@@ -35,7 +35,7 @@ from .model import OVERRIDABLE, apply_overrides, project, reproject_player
 from .planning import (DEFAULT_HALF_LIFE, apply_plan_weighting, decay_weights,
                        injury_hazard, price_forecast, weighted_points)
 from .optimise import optimise
-from .sources import fpl_api, history, understat
+from .sources import fpl_api, history, xg
 
 app = FastAPI(title="FPL drafting board")
 
@@ -827,7 +827,7 @@ def provenance(horizon: int = 8) -> dict:
                               for season in (year - 1, year)],
                 "ttl_hours": 24,
                 "auth": "none",
-                "rows": int(len(understat.player_stats(str(year - 1)))),
+                "rows": int(len(xg.player_stats(str(year - 1)))),
                 "matched": matched,
                 "unmatched": int(len(players) - matched),
                 "cache": cache_state("understat"),

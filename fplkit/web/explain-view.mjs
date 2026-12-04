@@ -83,8 +83,7 @@ function seasonsHTML(p) {
     </tr></thead><tbody>${rows.map(([label, f]) =>
       `<tr><td>${label}</td><td>${cell(s.now, f)}</td><td>${cell(s.prev, f)}</td></tr>`).join("")}
     </tbody></table>
-    <div class="orig" style="margin:2px 0 8px">attacking rates from ${s.attack_source === "understat"
-      ? "Understat (non-penalty)" : "FPL's own xG, less the penalty share"}; unshrunk</div>`;
+    <div class="orig" style="margin:2px 0 8px">attacking rates from FPL's own xG, less the penalty share; unshrunk</div>`;
 }
 const num = (v, dp = 2) => (v == null ? "—" : (+v).toFixed(dp));
 
